@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo RA – Sofá MH 4244 (conceito)</title>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4/dist/model-viewer.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{--ink:#1f1d1a;--muted:#6b665e;--line:#e4dfd6;--bg:#faf8f4;--card:#fff;--accent:#1f1d1a;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);}
+  .notice{background:#fff4d6;color:#6b4e00;font-size:13px;text-align:center;padding:8px 12px;}
+  header{padding:14px 20px;border-bottom:1px solid var(--line);background:var(--card);font-size:14px;color:var(--muted);}
+  header b{color:var(--ink);font-weight:600}
+  main{max-width:1080px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;}
+  @media (max-width:820px){main{grid-template-columns:1fr;padding:12px;gap:16px}}
+  .viewer{background:linear-gradient(#f1ede6,#e7e1d6);border-radius:16px;overflow:hidden;position:relative;}
+  model-viewer{width:100%;height:480px;--poster-color:transparent;}
+  @media (max-width:820px){model-viewer{height:360px}}
+  .ar-btn{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--accent);color:#fff;border:0;border-radius:999px;padding:13px 22px;font-size:15px;font-weight:600;display:flex;gap:8px;align-items:center;cursor:pointer;white-space:nowrap;}
+  .badge{position:absolute;top:12px;left:12px;background:#fff;border-radius:999px;padding:6px 12px;font-size:12px;color:var(--muted);}
+  .dim{background:#fff;border-radius:6px;padding:3px 7px;font-size:12px;font-weight:600;color:var(--ink);border:1px solid var(--line);pointer-events:none;}
+  .dims-toggle{position:absolute;top:12px;right:12px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer;}
+  h1{font-size:24px;margin:4px 0 6px;font-weight:650;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+  .label{font-size:13px;color:var(--muted);margin:18px 0 8px}
+  .swatches{display:flex;gap:10px;flex-wrap:wrap}
+  .sw{width:38px;height:38px;border-radius:50%;border:3px solid #fff;outline:1px solid var(--line);cursor:pointer;padding:0}
+  .sw.on{outline:2px solid var(--ink)}
+  .colorname{font-size:14px;margin-top:8px}
+  .specs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+  .spec{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .spec small{display:block;color:var(--muted);font-size:12px}
+  .spec span{font-size:15px;font-weight:600}
+  .cta{display:block;text-align:center;background:var(--accent);color:#fff;text-decoration:none;border-radius:12px;padding:14px;font-weight:600;margin-top:20px}
+  .cta2{display:block;text-align:center;border:1px solid var(--ink);color:var(--ink);text-decoration:none;border-radius:12px;padding:12px;font-weight:600;margin-top:10px;background:transparent;cursor:pointer;width:100%;font-size:15px}
+  .how{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.55}
+  .how ol{margin:6px 0 0;padding-left:20px}
+  .qr{display:none;margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:13px}
+  @media (hover:hover) and (pointer:fine){.qr{display:block}}
+  .qrgrid{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:14px;align-items:start}
+  .qrc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+  .qrc span{color:var(--muted);font-size:12px;line-height:1.35}
+  .qrc img,.qrc canvas{width:110px!important;height:110px!important}
+  .qrc.main img,.qrc.main canvas{width:150px!important;height:150px!important}
+  .qrnote{margin:12px 0 0;color:var(--muted);text-align:center}
+  .arcover{position:fixed;inset:0;background:rgba(20,18,15,.82);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:50;color:#fff;text-align:center;padding:24px}
+  .arcover.show{display:flex}
+  .arcover button{background:#fff;color:#1f1d1a;border:0;border-radius:999px;padding:16px 26px;font-size:17px;font-weight:700}
+  .arcover a{color:#ddd;font-size:14px}
+  footer{max-width:1080px;margin:0 auto;padding:10px 20px 30px;color:var(--muted);font-size:12px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="notice">Protótipo conceitual de realidade aumentada · não é uma página oficial da loja</div>
+<header>Conceito de RA para <b>Atlântida Móveis</b> · Sala de estar › Sofás</header>
+
+<main>
+  <section>
+    <div class="viewer">
+      <model-viewer id="mv" src="sofa-cinza.glb" ios-src="sofa-cinza.usdz" alt="Sofá 3D de 2 lugares em tecido cinza" camera-controls touch-action="pan-y"
+        ar ar-modes="scene-viewer webxr quick-look" ar-scale="fixed" ar-placement="floor"
+        shadow-intensity="1" shadow-softness="0.8" exposure="1" environment-image="neutral"
+        camera-orbit="25deg 75deg 105%" interaction-prompt="auto">
+        <button slot="ar-button" class="ar-btn">▣ Ver na sua sala</button>
+        <button slot="hotspot-w" class="dim" data-position="0m 0.98m 0.44m" data-normal="0 1 0">1,82 m</button>
+        <button slot="hotspot-h" class="dim" data-position="0.95m 0.46m 0.44m" data-normal="1 0 0">0,92 m alt.</button>
+        <button slot="hotspot-d" class="dim" data-position="0.78m 0.68m 0m" data-normal="0 1 0">0,88 m prof.</button>
+      </model-viewer>
+      <div class="badge">Gire com o dedo</div>
+      <button class="dims-toggle" id="dimsBtn">Ocultar medidas</button>
+    </div>
+    <div class="qr" id="qrBox">
+      <div class="qrgrid">
+        <div class="qrc main"><div id="qrPage"></div><b>Aponte o celular aqui</b><span>Abre a página; toque em "Ver na sua sala" (Android e iPhone)</span></div>
+        <div class="qrc"><div id="qrAndroid"></div><b>Direto na câmera · Android</b><span>Abre o visualizador de RA do Google</span></div>
+        <div class="qrc"><div id="qrIos"></div><b>Direto na câmera · iPhone</b><span>Abre o AR Quick Look da Apple</span></div>
+      </div>
+      <p class="qrnote">Os QR codes acompanham a cor escolhida: <b id="qrColor">Cinza</b>.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="sub" style="margin:0">Herval · Sala de estar</p>
+    <h1>Sofá MH 4244 · 2 lugares · 1,82 m</h1>
+    <p class="sub">Formas puras e visual clean. Estrutura em madeira maciça, espumas de média e alta densidade com camada Ecosoft.</p>
+
+    <div class="label">Cor do tecido (simulação)</div>
+    <div class="swatches" id="swatches"></div>
+    <div class="colorname" id="colorName">Cinza</div>
+
+    <div class="label">Medidas</div>
+    <div class="specs">
+      <div class="spec"><small>Largura</small><span>1,82 m</span></div>
+      <div class="spec"><small>Profundidade</small><span>0,88 m</span></div>
+      <div class="spec"><small>Altura</small><span>0,92 m</span></div>
+      <div class="spec"><small>Lugares</small><span>2</span></div>
+    </div>
+
+    <a class="cta" href="https://www.atlantidamoveis.com.br/sala-de-estar/sofa-mh-4244-1-80-m" target="_blank" rel="noopener">Ver preço e comprar na loja</a>
+    <button class="cta2" id="arBtn2">Ver na sua sala em RA</button>
+
+    <div class="how"><b>Como funciona</b>
+      <ol>
+        <li>Toque em "Ver na sua sala" (celular Android ou iPhone).</li>
+        <li>Aponte a câmera para o chão e mova o celular devagar.</li>
+        <li>O sofá aparece em tamanho real. Arraste para mover e gire com dois dedos.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+<footer>Modelo 3D ilustrativo gerado com as medidas informadas na página do produto. Cores são simulações; consulte a loja para as cores disponíveis.</footer>
+<div class="toast" id="toast"></div>
+<div class="arcover" id="arCover">
+  <div style="font-size:15px;opacity:.85">Sofá MH 4244 · tamanho real</div>
+  <button id="arGo">Abrir câmera e ver na sala</button>
+  <a href="#" id="arSkip">Ver a página primeiro</a>
+</div>
+
+<script>
+{
+const mv = document.getElementById('mv');
+const colors = [
+  {k:'cinza', n:'Cinza', t:[0.55,0.55,0.56]},
+  {k:'grafite', n:'Grafite', t:[0.22,0.22,0.24]},
+  {k:'bege', n:'Bege', t:[0.78,0.70,0.58]},
+  {k:'verde', n:'Verde musgo', t:[0.33,0.40,0.28]},
+  {k:'terracota', n:'Terracota', t:[0.66,0.34,0.22]},
+  {k:'azul', n:'Azul petróleo', t:[0.13,0.30,0.36]},
+];
+const toHex = c => '#' + c.map(v => Math.round(v * 255).toString(16).padStart(2,'0')).join('');
+let cur = colors[0];
+const sw = document.getElementById('swatches');
+colors.forEach((c, i) => {
+  const b = document.createElement('button');
+  b.className = 'sw' + (i === 0 ? ' on' : '');
+  b.style.background = toHex(c.t);
+  b.setAttribute('aria-label', c.n);
+  b.onclick = () => {
+    document.querySelectorAll('.sw').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    setColor(c);
+  };
+  sw.appendChild(b);
+});
+function setColor(c) {
+  cur = c;
+  document.getElementById('colorName').textContent = c.n;
+  mv.src = 'sofa-' + c.k + '.glb';
+  mv.iosSrc = 'sofa-' + c.k + '.usdz';
+  mv.setAttribute('ios-src', 'sofa-' + c.k + '.usdz');
+  try { history.replaceState(null, '', '#' + c.k); } catch (e) {}
+  drawQrs();
+}
+
+let dimsOn = true;
+document.getElementById('dimsBtn').onclick = (e) => {
+  dimsOn = !dimsOn;
+  document.querySelectorAll('.dim').forEach(d => d.style.display = dimsOn ? '' : 'none');
+  e.target.textContent = dimsOn ? 'Ocultar medidas' : 'Mostrar medidas';
+};
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+function openAR() {
+  if (mv.canActivateAR) mv.activateAR();
+  else toast('A RA abre no celular: use o QR code ou abra este link no Android ou iPhone.');
+}
+document.getElementById('arBtn2').onclick = openAR;
+mv.addEventListener('ar-status', e => {
+  if (e.detail.status === 'failed') toast('Não deu para abrir a RA neste aparelho. Tente no Chrome (Android) ou Safari (iPhone).');
+});
+
+const abs = f => new URL(f, location.href).href;
+const pageUrl = () => location.href.split('#')[0] + '#' + cur.k + '-ar';
+function drawQrs() {
+  if (!location.protocol.startsWith('http') || typeof QRCode === 'undefined') {
+    document.getElementById('qrBox').style.display = 'none'; return;
+  }
+  document.getElementById('qrColor').textContent = cur.n;
+  const sv = 'https://arvr.google.com/scene-viewer/1.0?file=' + encodeURIComponent(abs('sofa-' + cur.k + '.glb')) +
+    '&mode=ar_preferred&title=' + encodeURIComponent('Sofá MH 4244 · ' + cur.n) +
+    '&link=' + encodeURIComponent(location.href.split('#')[0]);
+  [['qrPage', pageUrl(), 220], ['qrAndroid', sv, 160], ['qrIos', abs('sofa-' + cur.k + '.usdz'), 160]].forEach(([id, text, w]) => {
+    const el = document.getElementById(id); el.innerHTML = '';
+    new QRCode(el, {text, width: w, height: w, correctLevel: QRCode.CorrectLevel.M});
+  });
+}
+
+const h = location.hash.replace('#', '');
+const wantAR = h.endsWith('-ar');
+const start = colors.find(c => c.k === h.replace('-ar', ''));
+if (start) document.querySelectorAll('.sw')[colors.indexOf(start)].click(); else drawQrs();
+
+const isMobile = !(matchMedia('(hover:hover) and (pointer:fine)').matches);
+if (wantAR && isMobile) {
+  const cov = document.getElementById('arCover');
+  cov.classList.add('show');
+  document.getElementById('arGo').onclick = () => { cov.classList.remove('show'); openAR(); };
+  document.getElementById('arSkip').onclick = (e) => { e.preventDefault(); cov.classList.remove('show'); };
+}
+}
+</script>
+</body>
+</html>
